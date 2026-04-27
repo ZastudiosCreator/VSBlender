@@ -306,28 +306,6 @@ paths:
     # aftereffects_shot_render_movie:
     #     definition: '@shot_root/review/{Shot}_{name}_{afx.comp}_v{version}.{afx.mov.ext}'
 
-
-    # #
-    # # Maya
-    # #
-
-    # # define the location of a work area
-    # shot_work_area_maya:
-    #     definition: '@shot_root/work/maya'
-    # # define the location of a publish area
-    # shot_publish_area_maya:
-    #     definition: '@shot_root/publish/maya'
-    # # The location of WIP files
-    # maya_shot_work:
-    #     definition: '@shot_root/work/maya/{name}.v{version}.{maya_extension}'
-    # # The location of backups of WIP files
-    # maya_shot_snapshot:
-    #     definition: '@shot_root/work/maya/snapshots/{name}.v{version}.{timestamp}.{maya_extension}'
-    # # The location of published maya files
-    # maya_shot_publish:
-    #     definition: '@shot_root/publish/maya/{name}.v{version}.{maya_extension}'
-
-
     # #
     # # Houdini
     # #
@@ -518,26 +496,6 @@ paths:
     # asset_mari_texture_tif:
     #     definition: '@asset_root/publish/mari/{name}_{mari.channel}[_{mari.layer}].v{version}.{UDIM}.tif'
 
-    # #
-    # # Maya
-    # #
-
-    # # define the location of a work area
-    # asset_work_area_maya:
-    #     definition: '@asset_root/work/maya'
-    # # define the location of a publish area
-    # asset_publish_area_maya:
-    #     definition: '@asset_root/publish/maya'
-    # # The location of WIP files
-    # maya_asset_work:
-    #     definition: '@asset_root/work/maya/{name}.v{version}.{maya_extension}'
-    # # The location of backups of WIP files
-    # maya_asset_snapshot:
-    #     definition: '@asset_root/work/maya/snapshots/{name}.v{version}.{timestamp}.{maya_extension}'
-    # # The location of published maya files
-    # maya_asset_publish:
-    #     definition: '@asset_root/publish/maya/{name}.v{version}.{maya_extension}'
-
 
     # #
     # # Houdini
@@ -720,7 +678,49 @@ paths:
     # # define the location of the published renderings for an image sequence
     # vred_asset_render_sequence_publish:
     #     definition: '@asset_root/publish/images/{name}/v{version}/{Asset}_{name}_v{version}[-{vred.render_pass}]-{vred.frame}.{vred.render_extension}'
-    
+#  =====================================================================================================================================================================================
+
+    #
+    # Maya Asset Template
+    #
+    # define the location of a work area
+    asset_work_area_maya:
+        definition: '@asset_work_root/maya'
+    # define the location of a publish area
+    asset_publish_area_maya:
+        definition: '@asset_publish_root/maya'
+    # The location of WIP files
+    maya_asset_work:
+        definition: '@asset_work_area_maya/{Project}_{sg_asset_type}_{Asset}_{Step}_v{version}.{maya_extension}'
+    # The location of backups of WIP files
+    maya_asset_snapshot:
+        definition: '@asset_work_area_maya/snapshots/{Project}_{sg_asset_type}_{Asset}_{Step}_v{version}.{timestamp}.{maya_extension}'
+    # The location of published maya files
+    maya_asset_publish:
+        definition: '@asset_publish_area_maya/publish/maya/{Project}_{sg_asset_type}_{Asset}_{Step}_v{version}.{maya_extension}'
+
+
+    #
+    # Maya Shot Template
+    #
+    #
+    # define the location of a work area
+    shot_work_area_maya:
+        definition: '@shot_work_root/maya'
+    # define the location of a publish area
+    shot_publish_area_maya:
+        definition: '@shot_publish_root/maya'
+    # The location of WIP files
+    maya_shot_work:
+        definition: '@shot_work_area_maya/{Project}_{Season}_{Episode}_{Sequence}_{Shot}_{Step}_v{version}.{maya_extension}'
+    # The location of backups of WIP files
+    maya_shot_snapshot:
+        definition: '@shot_work_area_maya/snapshots/{Project}_{Season}_{Episode}_{Sequence}_{Shot}_{Step}_v{version}.{maya_extension}'
+    # The location of published maya files
+    maya_shot_publish:
+        definition: '@shot_publish_area_maya/{Project}_{Season}_{Episode}_{Sequence}_{Shot}_{Step}_v{version}.{maya_extension}'
+
+
 
 # ======================================================================================================================================================================================
 

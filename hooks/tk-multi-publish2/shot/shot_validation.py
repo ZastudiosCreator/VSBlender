@@ -139,22 +139,8 @@ class ShotValidationPlugin(HookBaseClass):
         # --------------------------------------------------
         # 4. CAMERA VALIDATION
         # --------------------------------------------------
-        cameras = [obj for obj in scene.objects if obj.type == "CAMERA"]
-
-        if not cameras:
-            errors.append("No camera found in the scene")
-
-        elif len(cameras) > 1:
-            errors.append(
-                "Multiple cameras found (only one allowed):\n  - "
-                + "\n  - ".join(cam.name for cam in cameras)
-            )
-
-        # Ensure active camera is set correctly
-        elif scene.camera != cameras[0]:
-            errors.append(
-                f"Active camera is not set correctly. Expected: {cameras[0].name}"
-            )
+        if not scene.camera:
+            errors.append("No active camera")
 
         # --------------------------------------------------
         # 5. RIG VALIDATION
@@ -166,66 +152,32 @@ class ShotValidationPlugin(HookBaseClass):
         # --------------------------------------------------
         # 6. ASSET LINKING VALIDATION
         # --------------------------------------------------
-        local_armatures = []
+        local_armatures  = []
         linked_armatures = []
         broken_libraries = []
-        invalid_paths = set()
-
-        allowed_roots = [
-            os.path.normcase(os.path.normpath(r"M:\projects\mtb\publish\assets")),
-            os.path.normcase(os.path.normpath(r"M:\projects\mtb\publish\production")),
-        ]
 
         for obj in bpy.data.objects:
             if obj.type != "ARMATURE":
                 continue
 
-            # --------------------------------------------------
-            # LINKED (direct library)
-            # --------------------------------------------------
             if obj.library:
                 linked_armatures.append(obj)
-
-                lib_path = os.path.normcase(
-                    os.path.normpath(bpy.path.abspath(obj.library.filepath))
-                )
-
+                lib_path = bpy.path.abspath(obj.library.filepath)
                 if not os.path.exists(lib_path):
                     broken_libraries.append(obj.name)
-                else:
-                    if not any(lib_path.startswith(root) for root in allowed_roots):
-                        invalid_paths.add(lib_path)
 
-            # --------------------------------------------------
-            # OVERRIDES
-            # --------------------------------------------------
             elif obj.override_library:
                 ref = obj.override_library.reference
-
                 if ref and ref.library:
                     linked_armatures.append(obj)
-
-                    lib_path = os.path.normcase(
-                        os.path.normpath(bpy.path.abspath(ref.library.filepath))
-                    )
-
+                    lib_path = bpy.path.abspath(ref.library.filepath)
                     if not os.path.exists(lib_path):
                         broken_libraries.append(obj.name)
-                    else:
-                        if not any(lib_path.startswith(root) for root in allowed_roots):
-                            invalid_paths.add(lib_path)
                 else:
                     local_armatures.append(obj)
-
-            # --------------------------------------------------
-            # LOCAL
-            # --------------------------------------------------
             else:
                 local_armatures.append(obj)
 
-        # --------------------------------------------------
-        # ERRORS
-        # --------------------------------------------------
         if local_armatures:
             errors.append(
                 "Local rigs found (must be linked):\n  - "
@@ -238,27 +190,18 @@ class ShotValidationPlugin(HookBaseClass):
                 + "\n  - ".join(broken_libraries)
             )
 
-        if invalid_paths:
-            errors.append(
-                "Invalid library paths (Must Be Linked From Allowed Roots):\n  - "
-                + "\n  - ".join(sorted(invalid_paths))
-                + "\n\nAllowed roots:\n  - "
-                + "\n  - ".join(allowed_roots)
-            )
-
         # --------------------------------------------------
         # DUPLICATE RIG CHECK
         # --------------------------------------------------
         linked_names = {o.name for o in linked_armatures}
-        local_names = {o.name for o in local_armatures}
-        duplicates = linked_names.intersection(local_names)
+        local_names  = {o.name for o in local_armatures}
+        duplicates   = linked_names.intersection(local_names)
 
         if duplicates:
             errors.append(
                 "Duplicate rigs (linked + local):\n  - "
                 + "\n  - ".join(duplicates)
             )
-
 
         # --------------------------------------------------
         # 7. COLLECTION NAMING RULES
